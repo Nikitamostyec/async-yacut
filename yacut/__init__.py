@@ -6,6 +6,7 @@ from flask_migrate import Migrate
 db = SQLAlchemy()
 migrate = Migrate()
 
+
 def create_app():
     app = Flask(__name__)
     app.config.from_object(Config)
@@ -26,5 +27,6 @@ def create_app():
 
     @app.errorhandler(500)
     def internal_error(error):
-        return render_template('base.html', error='Внутренняя ошибка сервера'), 500
+        return render_template('base.html',
+                               error='Внутренняя ошибка сервера'), 500
     return app

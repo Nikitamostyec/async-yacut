@@ -1,6 +1,7 @@
 from yacut import db
 from datetime import datetime
 
+
 class URLMap(db.Model):
     __tablename__ = 'url_map'
 

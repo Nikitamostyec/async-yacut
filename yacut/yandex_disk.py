@@ -1,6 +1,5 @@
 import aiohttp
 import asyncio
-from flask import current_app
 
 
 class YandexDiskUploader:
@@ -17,7 +16,8 @@ class YandexDiskUploader:
         upload_url = f'{self.BASE_URL}/resources/upload'
         params = {'path': f'/yacut/{filename}', 'overwrite': 'true'}
 
-        async with session.get(upload_url, headers=self.headers, params=params) as resp:
+        async with session.get(upload_url,
+                               headers=self.headers, params=params) as resp:
             if resp.status != 200:
                 return None
             data = await resp.json()

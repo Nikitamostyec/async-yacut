@@ -1,5 +1,4 @@
 from yacut import create_app, db
-from yacut.models import URLMap
 from flask_migrate import Migrate
 
 app = create_app()

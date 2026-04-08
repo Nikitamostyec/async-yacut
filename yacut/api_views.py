@@ -1,4 +1,4 @@
-from flask import Blueprint, request, jsonify, url_for
+from flask import Blueprint, request, jsonify
 from yacut import db
 from yacut.models import URLMap
 from yacut.utils import get_unique_short_id, validate_custom_id
