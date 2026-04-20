@@ -1,8 +1,9 @@
-﻿from flask import Blueprint, request, jsonify, url_for, current_app
+﻿from flask import Blueprint, request, jsonify
 from yacut.models import URLMap
 from yacut.utils import create_url_map, validate_custom_id_for
 
 api_bp = Blueprint('api', __name__)
+
 
 def api_error(message, status_code):
     return jsonify({'message': message}), status_code
@@ -17,8 +18,7 @@ def create_short_link():
     """
     if not request.is_json:
         return api_error('Запрос должен быть в формате JSON', 400)
-    # В случае пустого body с content-type application/json Flask может выбросить
-    # BadRequest при парсинге. Для контрактных ошибок возвращаем JSON-ответ сами.
+
     data = request.get_json(silent=True)
 
     if not data:

@@ -3,7 +3,7 @@
                    redirect, request, flash, current_app)
 from yacut.forms import URLForm, FileUploadForm
 from yacut.models import URLMap
-from yacut.utils import create_url_map, get_unique_short_id
+from yacut.utils import create_url_map
 from yacut.yandex_disk import run_async_upload
 
 
@@ -53,7 +53,7 @@ def files_page():
 
         for i, file in enumerate(files):
             if file.filename and yandex_urls[i]:
-                # Для файлов short_id генерируется только сервисом (без custom_id).
+                # Для файлов short_id генерируется только сервисом
                 url_map, error = create_url_map(
                     original=yandex_urls[i],
                     custom_id=None,
