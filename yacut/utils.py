@@ -1,6 +1,7 @@
 ﻿import random
 import string
 from sqlalchemy.exc import IntegrityError
+from typing import Optional
 
 from yacut import db
 from yacut.models import URLMap
@@ -54,9 +55,9 @@ def validate_custom_id_for(custom_id, *, for_api: bool):
     return True, None
 
 
-def create_url_map(*, original: str, custom_id: str | None = None,
-                   is_file: bool = False, yandex_url: str | None = None,
-                   validate_mode: str = 'ui'):
+def create_url_map(*, original: str, custom_id: Optional[str] | None = None,
+                   is_file: bool = False, yandex_url: Optional[str] | None = None,
+                   validate_mode: Optional[str] = 'ui'):
     """Создаёт и сохраняет запись URLMap.
 
     validate_mode:
