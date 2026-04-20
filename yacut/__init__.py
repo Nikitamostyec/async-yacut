@@ -30,3 +30,4 @@ def create_app():
         return render_template('base.html',
                                error='Внутренняя ошибка сервера'), 500
     return app
+app = create_app()

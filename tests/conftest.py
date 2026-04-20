@@ -1,4 +1,4 @@
-import os
+﻿import os
 import sys
 from pathlib import Path
 from random import choice
@@ -8,10 +8,11 @@ from dotenv import load_dotenv
 from io import BytesIO
 from PIL import Image
 
-load_dotenv()
-
 BASE_DIR = Path(__file__).resolve(strict=True).parent.parent
 sys.path.append(str(BASE_DIR))
+
+# Явно указываем путь к .env, чтобы тесты не зависели от CWD/окружения.
+load_dotenv(dotenv_path=BASE_DIR / '.env')
 
 _user_environment = os.environ.copy()
 _tmp_db_uri = 'sqlite:///:memory:'

@@ -1,10 +1,9 @@
-from flask import (Blueprint,
+﻿from flask import (Blueprint,
                    render_template,
                    redirect, request, flash, current_app)
-from yacut import db
-from yacut.models import URLMap
 from yacut.forms import URLForm, FileUploadForm
-from yacut.utils import get_unique_short_id, validate_custom_id
+from yacut.models import URLMap
+from yacut.utils import create_url_map, get_unique_short_id
 from yacut.yandex_disk import run_async_upload
 
 
@@ -19,21 +18,17 @@ def index():
     if form.validate_on_submit():
         original = form.original_link.data
         custom_id = form.custom_id.data
+        url_map, error = create_url_map(
+            original=original,
+            custom_id=custom_id or None,
+            is_file=False,
+            validate_mode='ui'
+        )
+        if error:
+            flash(error, 'error')
+            return render_template('index.html', form=form, short_url=None)
 
-        if custom_id:
-            valid, error = validate_custom_id(custom_id)
-            if not valid:
-                flash(error, 'error')
-                return render_template('index.html', form=form, short_url=None)
-            short = custom_id
-        else:
-            short = get_unique_short_id()
-
-        url_map = URLMap(original=original, short=short, is_file=False)
-        db.session.add(url_map)
-        db.session.commit()
-
-        short_url = request.url_root + short
+        short_url = request.url_root + url_map.short
     return render_template('index.html', form=form, short_url=short_url)
 
 
@@ -58,18 +53,21 @@ def files_page():
 
         for i, file in enumerate(files):
             if file.filename and yandex_urls[i]:
-                short_id = get_unique_short_id()
-
-                url_map = URLMap(
+                # Для файлов short_id генерируется только сервисом (без custom_id).
+                url_map, error = create_url_map(
                     original=yandex_urls[i],
-                    short=short_id,
+                    custom_id=None,
                     is_file=True,
-                    yandex_url=yandex_urls[i]
+                    yandex_url=yandex_urls[i],
+                    validate_mode='ui'
                 )
-                db.session.add(url_map)
-                db.session.commit()
+                if error:
+                    flash(error, 'error')
+                    return render_template(
+                        'files.html', form=form, uploaded_files=[]
+                    )
 
-                short_url = request.url_root + short_id
+                short_url = request.url_root + url_map.short
                 uploaded_files.append({
                     'filename': file.filename,
                     'short_url': short_url

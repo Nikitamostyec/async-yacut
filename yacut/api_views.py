@@ -1,9 +1,11 @@
-from flask import Blueprint, request, jsonify
-from yacut import db
+﻿from flask import Blueprint, request, jsonify, url_for, current_app
 from yacut.models import URLMap
-from yacut.utils import get_unique_short_id, validate_custom_id
+from yacut.utils import create_url_map, validate_custom_id_for
 
 api_bp = Blueprint('api', __name__)
+
+def api_error(message, status_code):
+    return jsonify({'message': message}), status_code
 
 
 @api_bp.route('/id/', methods=['POST'])
@@ -13,43 +15,37 @@ def create_short_link():
 
     Создание короткой ссылки
     """
-    data = request.get_json()
+    if not request.is_json:
+        return api_error('Запрос должен быть в формате JSON', 400)
+    # В случае пустого body с content-type application/json Flask может выбросить
+    # BadRequest при парсинге. Для контрактных ошибок возвращаем JSON-ответ сами.
+    data = request.get_json(silent=True)
 
     if not data:
-        return jsonify({'error': 'Отсутствует тело запроса'}), 400
+        return api_error('Отсутствует тело запроса', 400)
 
-    # Проверяем наличие оригинальной ссылки
     original = data.get('url')
     if not original:
-        return jsonify({'error': '"url" является обязательным полем'}), 400
+        return api_error('"url" является обязательным полем!', 400)
 
     custom_id = data.get('custom_id')
-
     if custom_id:
-        valid, error = validate_custom_id(custom_id)
+        valid, error = validate_custom_id_for(custom_id, for_api=True)
         if not valid:
-            return jsonify({'error': error}), 400
-        # Проверяем, не существует ли уже
-        existing = URLMap.query.filter_by(short=custom_id).first()
-        if existing:
-            return jsonify(
-                {
-                    'error': 'Предложенный вариант короткой ссылки уже есть'
-                }), 400
+            return api_error(error, 400)
 
-        short = custom_id
-    else:
-        # Генерируем уникальный ID
-        short = get_unique_short_id()
-
-    url_map = URLMap(original=original, short=short, is_file=False)
-    db.session.add(url_map)
-    db.session.commit()
+    url_map, error = create_url_map(
+        original=original,
+        custom_id=custom_id or None,
+        is_file=False,
+        validate_mode='api'
+    )
+    if error:
+        return api_error(error, 400)
 
     return jsonify({
-        'short_link': request.url_root + short,
-        'short_id': short,
-        'original_link': original
+        'url': original,
+        'short_link': request.url_root + url_map.short
     }), 201
 
 
@@ -58,14 +54,11 @@ def get_original_link(short_id):
     """
     GET /api/id/<short_id>/.
 
-    Получение оригинальной ссылки по короткому ID.
+    Получение оригинальной ссылки по короткому ID
     """
     url_map = URLMap.query.filter_by(short=short_id).first()
 
     if not url_map:
-        return jsonify({'error': 'Короткая ссылка не найдена'}), 404
+        return jsonify({'message': 'Указанный id не найден'}), 404
 
-    return jsonify({
-        'original_link': url_map.original,
-        'short_id': short_id
-    }), 200
+    return jsonify({'url': url_map.original}), 200

@@ -1,4 +1,4 @@
-import aiohttp
+﻿import aiohttp
 import asyncio
 
 
@@ -28,25 +28,20 @@ class YandexDiskUploader:
 
             async with session.put(href, data=file_data) as upload_resp:
                 if upload_resp.status == 201:
-                    return await self.get_public_link(session, filename)
+                    return await self.get_download_link(session, filename)
                 return None
 
-    async def get_public_link(self, session, filename):
-        """Создание публичной ссылки на файл."""
-        publish_url = f'{self.BASE_URL}/resources/publish'
+    async def get_download_link(self, session, filename):
+        """Получение прямой ссылки для скачивания файла."""
+        download_url = f'{self.BASE_URL}/resources/download'
         params = {'path': f'/yacut/{filename}'}
 
-        async with session.put(publish_url,
+        async with session.get(download_url,
                                headers=self.headers, params=params) as resp:
-            if resp.status == 200:
-                info_url = f'{self.BASE_URL}/resources'
-                params_info = {'path': f'/yacut/{filename}'}
-                async with session.get(info_url, headers=self.headers,
-                                       params=params_info) as info_resp:
-                    if info_resp.status == 200:
-                        data = await info_resp.json()
-                        return data.get('public_url')
-            return None
+            if resp.status != 200:
+                return None
+            data = await resp.json()
+            return data.get('href')
 
     async def upload_files_async(self, files):
         """Асинхронная загрузка нескольких файлов."""
@@ -63,7 +58,7 @@ class YandexDiskUploader:
 
 def run_async_upload(files, app):
     """Запуск асинхронной загрузки из синхронного кода Flask."""
-    loop = asyncio.new_event_loop()
-    asyncio.set_event_loop(loop)
     uploader = YandexDiskUploader(app.config['DISK_TOKEN'])
-    return loop.run_until_complete(uploader.upload_files_async(files))
+    # Здесь мы в синхронном обработчике Flask, активного event loop нет.
+    # asyncio.run корректно создаёт и закрывает loop, избегая утечек ресурсов.
+    return asyncio.run(uploader.upload_files_async(files))
