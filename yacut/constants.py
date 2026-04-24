@@ -7,4 +7,5 @@ MAX_ATTEMPTS = 10
 FORBIDDEN_NAMES = {'files'}
 
 # Допустимые символы для короткой ссылки
-ALLOWED_CHARS = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'
+ALLOWED_CHARS = 'abcdefghijklmnopqrstuvw /n' \
+                'xyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'
