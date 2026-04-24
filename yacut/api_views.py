@@ -2,7 +2,7 @@
 from http import HTTPStatus
 
 from yacut.models import URLMap
-from yacut.utils import create_url_map, validate_custom_id_for
+from yacut.exceptions import ValidationError
 
 api_bp = Blueprint('api', __name__)
 
@@ -36,20 +36,19 @@ def create_short_link():
     custom_id = data.get('custom_id')
 
     try:
-        url_map, error = create_url_map(
+        url_map = URLMap.create(
             original=original,
             custom_id=custom_id or None,
             is_file=False,
-            validate_mode='api'
+            for_api=True,
         )
-        if error:
-            return api_error(error, HTTPStatus.BAD_REQUEST)
-
+    except ValidationError as e:
+        return api_error(str(e), HTTPStatus.BAD_REQUEST)
     except Exception as e:
         return api_error(f'Внутренняя ошибка сервера: {str(e)}',
                          HTTPStatus.INTERNAL_SERVER_ERROR)
 
-    return jsonify(url_map.to_dict(base_url=request.url_root)), 201
+    return jsonify(url_map.to_dict()), 201
 
 
 @api_bp.route('/id/<short_id>/', methods=['GET'])
