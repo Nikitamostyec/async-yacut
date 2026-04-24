@@ -1,4 +1,6 @@
 ﻿from flask import Blueprint, request, jsonify
+from http import HTTPStatus
+
 from yacut.models import URLMap
 from yacut.utils import create_url_map, validate_custom_id_for
 
@@ -17,36 +19,37 @@ def create_short_link():
     Создание короткой ссылки
     """
     if not request.is_json:
-        return api_error('Запрос должен быть в формате JSON', 400)
+        return api_error('Запрос должен быть в формате JSON',
+                         HTTPStatus.BAD_REQUEST)
 
     data = request.get_json(silent=True)
 
     if not data:
-        return api_error('Отсутствует тело запроса', 400)
+        return api_error('Отсутствует тело запроса',
+                         HTTPStatus.BAD_REQUEST)
 
     original = data.get('url')
     if not original:
-        return api_error('"url" является обязательным полем!', 400)
+        return api_error('"url" является обязательным полем!',
+                         HTTPStatus.BAD_REQUEST)
 
     custom_id = data.get('custom_id')
-    if custom_id:
-        valid, error = validate_custom_id_for(custom_id, for_api=True)
-        if not valid:
-            return api_error(error, 400)
 
-    url_map, error = create_url_map(
-        original=original,
-        custom_id=custom_id or None,
-        is_file=False,
-        validate_mode='api'
-    )
-    if error:
-        return api_error(error, 400)
+    try:
+        url_map, error = create_url_map(
+            original=original,
+            custom_id=custom_id or None,
+            is_file=False,
+            validate_mode='api'
+        )
+        if error:
+            return api_error(error, HTTPStatus.BAD_REQUEST)
 
-    return jsonify({
-        'url': original,
-        'short_link': request.url_root + url_map.short
-    }), 201
+    except Exception as e:
+        return api_error(f'Внутренняя ошибка сервера: {str(e)}',
+                         HTTPStatus.INTERNAL_SERVER_ERROR)
+
+    return jsonify(url_map.to_dict(base_url=request.url_root)), 201
 
 
 @api_bp.route('/id/<short_id>/', methods=['GET'])
@@ -56,7 +59,7 @@ def get_original_link(short_id):
 
     Получение оригинальной ссылки по короткому ID
     """
-    url_map = URLMap.query.filter_by(short=short_id).first()
+    url_map = URLMap.get_by_short_id(short_id)
 
     if not url_map:
         return jsonify({'message': 'Указанный id не найден'}), 404

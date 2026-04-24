@@ -2,42 +2,42 @@
 
 {% block content %}
 <div class="card">
-    <h2>Загрузите файлы и получите на них короткие ссылки</h2>
-    
-    <form method="POST" action="{{ url_for('main.files_page') }}" enctype="multipart/form-data">
-        {{ form.csrf_token }}
-        
-        <div class="form-group">
-            {{ form.files.label }}
-            {{ form.files(multiple=true) }}
-            {% if form.files.errors %}
-                <div class="alert alert-error">{{ form.files.errors[0] }}</div>
-            {% endif %}
-        </div>
-        
-        {{ form.submit }}
-    </form>
+  <h2>Загрузите файлы и получите на них короткие ссылки</h2>
+
+  <form method="POST" action="{{ url_for('main.files_page') }}" enctype="multipart/form-data">
+    {{ form.csrf_token }}
+    <div class="form-group">
+      {{ form.files.label }}
+      {{ form.files(multiple=true) }}
+      {% if form.files.errors %}
+        {% for error in form.files.errors %}
+          <p class="error">{{ error }}</p>
+        {% endfor %}
+      {% endif %}
+    </div>
+    <button type="submit">Загрузить</button>
+  </form>
 </div>
 
 {% if uploaded_files %}
 <div class="card">
-    <h3>Загруженные файлы</h3>
-    <table>
-        <thead>
-            <tr>
-                <th>Имя файла</th>
-                <th>Короткая ссылка</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for file in uploaded_files %}
-            <tr>
-                <td>{{ file.filename }}</td>
-                <td><a href="{{ file.short_url }}" target="_blank">{{ file.short_url }}</a></td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
+  <h3>Загруженные файлы</h3>
+  <table>
+    <thead>
+      <tr>
+        <th>Имя файла</th>
+        <th>Короткая ссылка</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for file in uploaded_files %}
+      <tr>
+        <td>{{ file.filename }}</td>
+        <td><a href="{{ file.short_url }}" target="_blank">{{ file.short_url }}</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
 </div>
 {% endif %}
 {% endblock %}
