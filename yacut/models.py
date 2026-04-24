@@ -4,6 +4,7 @@ import string
 
 from flask import url_for
 from sqlalchemy.exc import IntegrityError
+from typing import Optional
 
 from yacut import db
 from yacut.constants import (
@@ -18,8 +19,7 @@ class URLMap(db.Model):
 
     id = db.Column(db.Integer, primary_key=True)
     original = db.Column(db.String(MAX_ORIGINAL_LENGTH), nullable=False)
-    short = db.Column(db.String(MAX_SHORT_LENGTH), unique=True,
-                      nullable=False, index=True)
+    short = db.Column(db.String(MAX_SHORT_LENGTH), unique=True, nullable=False, index=True)
     timestamp = db.Column(db.DateTime, default=datetime.utcnow)
     is_file = db.Column(db.Boolean, default=False)
     yandex_url = db.Column(db.String(MAX_YANDEX_URL_LENGTH), nullable=True)
@@ -28,8 +28,7 @@ class URLMap(db.Model):
         return f'<URLMap {self.short} -> {self.original}>'
 
     def short_link(self) -> str:
-        return url_for('main.redirect_to_url', short_id=self.short,
-                       _external=True)
+        return url_for('main.redirect_to_url', short_id=self.short, _external=True)
 
     def to_dict(self):
         return {'url': self.original, 'short_link': self.short_link()}
@@ -56,42 +55,35 @@ class URLMap(db.Model):
         raise RuntimeError('Не удалось сгенерировать уникальный ID')
 
     @classmethod
-    def validate_custom_id(cls,
-                           custom_id: str | None, *,
-                           for_api: bool) -> None:
+    def validate_custom_id(cls, custom_id: Optional[str], *, for_api: bool) -> None:
         if not custom_id:
             return
 
         if len(custom_id) > MAX_SHORT_LENGTH:
             if for_api:
-                raise ValidationError(
-                    'Указано недопустимое имя для короткой ссылки')
-            raise ValidationError(
-                'Длина короткой ссылки не должна превышать 16 символов')
+                raise ValidationError('Указано недопустимое имя для короткой ссылки')
+            raise ValidationError('Длина короткой ссылки не должна превышать 16 символов')
 
         if custom_id in FORBIDDEN_NAMES:
-            raise ValidationError(
-                'Предложенный вариант короткой ссылки уже существует.')
+            raise ValidationError('Предложенный вариант короткой ссылки уже существует.')
 
         allowed = set(ALLOWED_CHARS)
         if not all(c in allowed for c in custom_id):
             if for_api:
-                raise ValidationError(
-                    'Указано недопустимое имя для короткой ссылки')
+                raise ValidationError('Указано недопустимое имя для короткой ссылки')
             raise ValidationError('Используйте только латинские буквы и цифры')
 
         if cls.get_by_short_id(custom_id):
-            raise ValidationError(
-                'Предложенный вариант короткой ссылки уже существует.')
+            raise ValidationError('Предложенный вариант короткой ссылки уже существует.')
 
     @classmethod
     def create(
         cls,
         *,
         original: str,
-        custom_id: str | None = None,
+        custom_id: Optional[str] = None,
         is_file: bool = False,
-        yandex_url: str | None = None,
+        yandex_url: Optional[str] = None,
         for_api: bool = False,
     ) -> "URLMap":
         cls.validate_custom_id(custom_id, for_api=for_api)
@@ -113,8 +105,7 @@ class URLMap(db.Model):
             # Возможная гонка по short. Для автогенерации пробуем ещё раз,
             # для custom_id возвращаем ошибку "занято".
             if custom_id:
-                raise ValidationError(
-                    'Предложенный вариант короткой ссылки уже существует.')
+                raise ValidationError('Предложенный вариант короткой ссылки уже существует.')
             return cls.create(
                 original=original,
                 custom_id=None,
