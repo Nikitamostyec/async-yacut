@@ -2,6 +2,7 @@ from flask_wtf import FlaskForm
 from wtforms import StringField, FileField, SubmitField
 from wtforms.validators import DataRequired, URL, Optional, Length
 from wtforms.validators import ValidationError
+
 from yacut.utils import validate_custom_id
 from yacut.constants import MAX_ORIGINAL_LENGTH, MAX_SHORT_LENGTH
 

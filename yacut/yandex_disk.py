@@ -1,5 +1,6 @@
 ﻿import aiohttp
 import asyncio
+from http import HTTPStatus
 
 
 class YandexDiskUploader:
@@ -18,7 +19,7 @@ class YandexDiskUploader:
 
         async with session.get(upload_url,
                                headers=self.headers, params=params) as resp:
-            if resp.status != 200:
+            if resp.status != HTTPStatus.OK:
                 return None
             data = await resp.json()
             href = data.get('href')
@@ -27,7 +28,7 @@ class YandexDiskUploader:
                 return None
 
             async with session.put(href, data=file_data) as upload_resp:
-                if upload_resp.status == 201:
+                if upload_resp.status == HTTPStatus.CREATED:
                     return await self.get_download_link(session, filename)
                 return None
 
@@ -38,7 +39,7 @@ class YandexDiskUploader:
 
         async with session.get(download_url,
                                headers=self.headers, params=params) as resp:
-            if resp.status != 200:
+            if resp.status != HTTPStatus.OK:
                 return None
             data = await resp.json()
             return data.get('href')

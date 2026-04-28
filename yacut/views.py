@@ -29,11 +29,7 @@ def index():
             flash(str(e), 'error')
             return render_template('index.html', form=form, short_url=None)
 
-        short_url = url_for(
-            'main.redirect_to_url',
-            short_id=url_map.short,
-            _external=True,
-        )
+        short_url = url_map.short_link()
     return render_template('index.html', form=form, short_url=short_url)
 
 
