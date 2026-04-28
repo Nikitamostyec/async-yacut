@@ -1,60 +1,125 @@
-### Как запустить проект Yacut:
+Ниже — пример README.md для вашего проекта (микро‑сервис сокращения ссылок + загрузка файлов на Яндекс.Диск).
+Подставьте реальные названия, адреса и токены.
 
-Клонировать репозиторий и перейти в него в командной строке:
+# Yacut – сервис коротких ссылок
 
-```
-git clone 
-```
+Yacut позволяет:
+- сокращать длинные URL в короткие (например, `yacut.ru/abc123`);
+- загружать файлы на Яндекс.Диск и получать короткую ссылку на скачивание;
+- работать через веб‑интерфейс или REST API.
 
-```
+## Технологии
+
+- Python 3.12
+- Flask
+- SQLAlchemy + SQLite / PostgreSQL
+- Яндекс.Диск REST API
+- HTML + Bootstrap (шаблоны)
+
+## Установка и запуск
+
+### 1. Клонировать репозиторий
+
+bash
+git clone https://github.com/ваш-логин/yacut.git
 cd yacut
-```
 
-Cоздать и активировать виртуальное окружение:
+2. Создать виртуальное окружение
 
-```
-python3 -m venv venv
-```
+bash
+python -m venv venv
+source venv/bin/activate      # Linux / macOS
+venv\Scripts\activate         # Windows
 
-* Если у вас Linux/macOS
+3. Установить зависимости
 
-    ```
-    source venv/bin/activate
-    ```
-
-* Если у вас windows
-
-    ```
-    source venv/scripts/activate
-    ```
-
-Установить зависимости из файла requirements.txt:
-
-```
-python3 -m pip install --upgrade pip
-```
-
-```
+bash
 pip install -r requirements.txt
-```
 
-Создать в директории проекта файл .env с четыремя переменными окружения:
+4. Настроить переменные окружения
 
-```
-FLASK_APP=yacut
-FLASK_ENV=development
-SECRET_KEY=your_secret_key
-DB=sqlite:///db.sqlite3
-```
+Создайте файл .env в корне проекта:
 
-Создать базу данных и применить миграции:
+env
+SECRET_KEY=ваш-секретный-ключ
+DATABASE_URI=sqlite:///yacut.db          # или PostgreSQL
+DISK_TOKEN=яндекс-полигон-токен
 
-```
-flask db upgrade
-```
+Как получить DISK_TOKEN – см. ниже.
 
-Запустить проект:
+5. Инициализировать базу данных
 
-```
+bash
+flask shell
+>>> from yacut import db
+>>> db.create_all()
+>>> exit()
+
+6. Запустить приложение
+
+bash
 flask run
-```
+
+Сервис будет доступен по адресу: http://127.0.0.1:5000
+
+Как получить токен Яндекс.Диска
+
+1. Перейдите на Яндекс.Полигон.
+2. Нажмите «Получить токен».
+3. Скопируйте полученный токен и вставьте в .env DISK_TOKEN.
+
+## API
+
+### Создать короткую ссылку
+
+http
+POST /api/id/
+Content-Type: application/json
+
+{
+  "url": "https://example.com/very/long/url",
+  "custom_id": "mylink"   (опционально)
+}
+
+Ответ (201):
+
+json
+{
+  "url": "https://example.com/very/long/url",
+  "short_link": "http://localhost:5000/mylink"
+}
+
+Получить оригинальный URL
+
+http
+GET /api/id/mylink
+
+Ответ (200):
+
+json
+{
+  "url": "https://example.com/very/long/url"
+}
+
+### Структура проекта
+
+yacut/
+├── templates/          # HTML-шаблоны
+├── static/             # CSS / JS
+├── yacut/
+│   ├── init.py     # create_app()
+│   ├── models.py       # URLMap
+│   ├── api.py          # REST API
+│   ├── views.py        # веб‑интерфейс
+│   ├── forms.py        # WTForms
+│   ├── utils.py        # генерация short_id, валидация
+│   ├── yandex_disk.py  # асинхронная загрузка файлов
+│   ├── exceptions.py   # ValidationError, GenerationError
+│   └── config.py       # Config class
+├── tests/              # pytest
+├── requirements.txt
+└── .env
+
+### Автор
+
+Nikita Mostynets / Яндекс.Практикум

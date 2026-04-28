@@ -3,7 +3,7 @@
                    redirect, request, flash, current_app, url_for)
 from yacut.forms import URLForm, FileUploadForm
 from yacut.models import URLMap
-from yacut.exceptions import ValidationError
+from yacut.exceptions import ValidationError, GenerationError
 from yacut.yandex_disk import run_async_upload
 
 
@@ -25,7 +25,7 @@ def index():
                 is_file=False,
                 for_api=False,
             )
-        except ValidationError as e:
+        except (ValidationError, GenerationError) as e:
             flash(str(e), 'error')
             return render_template('index.html', form=form, short_url=None)
 
@@ -67,17 +67,13 @@ def files_page():
                         yandex_url=yandex_urls[i],
                         for_api=False,
                     )
-                except ValidationError as e:
+                except (ValidationError, GenerationError) as e:
                     flash(str(e), 'error')
                     return render_template(
                         'files.html', form=form, uploaded_files=[]
                     )
 
-                short_url = url_for(
-                    'main.redirect_to_url',
-                    short_id=url_map.short,
-                    _external=True,
-                )
+                short_url = url_map.short_link()
                 uploaded_files.append({
                     'filename': file.filename,
                     'short_url': short_url

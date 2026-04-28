@@ -11,7 +11,7 @@ from yacut.constants import (
     MAX_ORIGINAL_LENGTH, MAX_SHORT_LENGTH, MAX_YANDEX_URL_LENGTH,
     SHORT_ID_LENGTH, MAX_ATTEMPTS, FORBIDDEN_NAMES, ALLOWED_CHARS
 )
-from yacut.exceptions import ValidationError
+from yacut.exceptions import ValidationError, GenerationError
 
 
 class URLMap(db.Model):
@@ -54,7 +54,7 @@ class URLMap(db.Model):
             short_id = cls._generate_short_id()
             if not cls.get_by_short_id(short_id):
                 return short_id
-        raise RuntimeError('Не удалось сгенерировать уникальный ID')
+        raise GenerationError('Не удалось сгенерировать уникальный ID')
 
     @classmethod
     def validate_custom_id(cls,

@@ -48,7 +48,7 @@ def create_short_link():
         return api_error(f'Внутренняя ошибка сервера: {str(e)}',
                          HTTPStatus.INTERNAL_SERVER_ERROR)
 
-    return jsonify(url_map.to_dict()), 201
+    return jsonify(url_map.to_dict()), HTTPStatus.CREATED
 
 
 @api_bp.route('/id/<short_id>/', methods=['GET'])
@@ -61,6 +61,6 @@ def get_original_link(short_id):
     url_map = URLMap.get_by_short_id(short_id)
 
     if not url_map:
-        return jsonify({'message': 'Указанный id не найден'}), 404
+        return jsonify({'message': 'Указанный id не найден'}), HTTPStatus.NOT_FOUND
 
-    return jsonify({'url': url_map.original}), 200
+    return jsonify({'url': url_map.original}), HTTPStatus.OK

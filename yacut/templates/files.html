@@ -9,11 +9,6 @@
     <div class="form-group">
       {{ form.files.label }}
       {{ form.files(multiple=true) }}
-      {% if form.files.errors %}
-        {% for error in form.files.errors %}
-          <p class="error">{{ error }}</p>
-        {% endfor %}
-      {% endif %}
     </div>
     <button type="submit">Загрузить</button>
   </form>
