@@ -1,6 +1,6 @@
 ﻿from flask import (Blueprint,
                    render_template,
-                   redirect, request, flash, current_app, url_for)
+                   redirect, request, flash, current_app)
 from yacut.forms import URLForm, FileUploadForm
 from yacut.models import URLMap
 from yacut.exceptions import ValidationError, GenerationError
