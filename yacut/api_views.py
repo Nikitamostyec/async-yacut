@@ -61,6 +61,7 @@ def get_original_link(short_id):
     url_map = URLMap.get_by_short_id(short_id)
 
     if not url_map:
-        return jsonify({'message': 'Указанный id не найден'}), HTTPStatus.NOT_FOUND
+        return (jsonify({'message': 'Указанный id не найден'}),
+                HTTPStatus.NOT_FOUND)
 
     return jsonify({'url': url_map.original}), HTTPStatus.OK
